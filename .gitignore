@@ -11,3 +11,7 @@ venv/
 .DS_Store
 out/
 *.log
+
+# 样本库：只保留说明文件，样本本身不进公开仓库
+benchmarks/*/*
+!benchmarks/README.md

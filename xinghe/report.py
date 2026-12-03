@@ -75,7 +75,110 @@ def render_review(
         "---",
         "",
     ]
-    return "\n".join(head) + llm_text.strip() + "\n"
+
+    extra = ""
+    if result.get("chapters"):
+        extra = "## 章节结构\n\n| 章 | 字数 | 单章分 | 钩子 | 设定密度 | 对手 | 主角输过 |\n|---|---|---|---|---|---|---|\n"
+        for r in result["chapters"]:
+            extra += (
+                f"| {r['title']} | {r['chars']} | {r['score']} | {r['hook']} | "
+                f"{r['setting_density']:.0%} | {'有' if r['rival'] else '无'} | "
+                f"{'是' if r['loses'] else '否'} |\n"
+            )
+        extra += "\n---\n\n"
+
+    return "\n".join(head) + extra + llm_text.strip() + "\n"
+
+
+def render_chapters(result: dict) -> str:
+    g = result["global"]
+    lines = [
+        f"# 多章体检｜{result.get('title') or '未命名稿件'}",
+        "",
+        f"- 机器粗评分：**{result['score']} / 100**（{result['level']}）",
+        f"- 章数：{g['count']}，总字数：{g['total_chars']}",
+        f"- 钩子分布：{'、'.join(f'{k}×{v}' for k, v in g['hook_counts'].items())}",
+        "",
+        "## 章节表",
+        "",
+        "| 章 | 字数 | 单章分 | 钩子 | 设定密度 | 对话 | 对手 | 主角输过 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in result["chapters"]:
+        lines.append(
+            f"| {r['title']} | {r['chars']} | {r['score']} | {r['hook']} | "
+            f"{r['setting_density']:.0%} | {r['dialogue_ratio']:.0%} | "
+            f"{'有' if r['rival'] else '无'} | {'是' if r['loses'] else '否'} |"
+        )
+
+    lines += ["", "## 全局问题", ""]
+    if not result["findings"]:
+        lines.append("三章之间没有检出结构性问题。逐章毛病请用单章体检再跑一遍。")
+    for f in result["findings"]:
+        lines += [
+            f"### [{SEV[f['severity']]}] {f['title']}",
+            "",
+            f"- 证据：{f['evidence']}",
+            f"- 为什么：{f['why']}",
+            f"- 改法：{f['fix']}",
+            "",
+        ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_benchmark(cmp: dict, title: str = "", genre: str = "") -> str:
+    mine = cmp["mine"]
+    med = cmp["medians"]
+    conflict = f"{mine['conflict_ratio']:.0%}" if mine["conflict_ratio"] is not None else "未检出"
+    lines = [
+        f"# 样本对标｜{title or '未命名稿件'}" + (f"（{genre}）" if genre else ""),
+        "",
+        f"- 本稿：{mine['chars']} 字，{mine['score']} 分，钩子「{mine['hook']}」，"
+        f"设定密度 {mine['setting_density']:.0%}，对话 {mine['dialogue_ratio']:.0%}",
+        f"- 冲突位置：{conflict}",
+        "",
+        "## 逐篇对照",
+        "",
+        "| 样本 | 字数 | 分 | 钩子 | 设定密度 | 对话 | 冲突位置 | 开头有人 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in cmp["samples"]:
+        pos = f"{r['conflict_ratio']:.0%}" if r["conflict_ratio"] is not None else "未检出"
+        lines.append(
+            f"| {r['name']} | {r['chars']} | {r['score']} | {r['hook']} | "
+            f"{r['setting_density']:.0%} | {r['dialogue_ratio']:.0%} | {pos} | "
+            f"{'是' if r['has_person'] else '否'} |"
+        )
+
+    lines += [
+        "",
+        "## 中位数",
+        "",
+        f"- 设定密度：{med['setting_density']:.0%}" if med["setting_density"] is not None else "- 设定密度：无",
+        f"- 对话占比：{med['dialogue_ratio']:.0%}" if med["dialogue_ratio"] is not None else "- 对话占比：无",
+        f"- 冲突位置：{med['conflict_ratio']:.0%}" if med["conflict_ratio"] is not None else "- 冲突位置：无",
+        "",
+        "## 差异",
+        "",
+    ]
+    if not cmp["findings"]:
+        lines.append("没有明显差异。别急着高兴，样本可能选得太弱。")
+    for f in cmp["findings"]:
+        lines += [
+            f"### [{SEV[f['severity']]}] {f['title']}",
+            "",
+            f"- 证据：{f['evidence']}",
+            f"- 为什么：{f['why']}",
+            f"- 改法：{f['fix']}",
+            "",
+        ]
+    lines += [
+        "---",
+        "",
+        "> 样本是你自己放进目录的同类开篇，只在本机分析，不上传、不抓站。",
+        "> 对照结果只说明「你和同类不一样」，不说明「你错」——但差异越大，越要知道自己为什么这么写。",
+    ]
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_json(result: dict) -> str:

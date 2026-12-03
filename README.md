@@ -71,6 +71,12 @@ python -m xinghe review examples/sample-draft.md --title 大道之始 --genre �
 
 # 不想配 Key：导出提示词，自己粘到任意模型
 python -m xinghe prompt examples/sample-draft.md --lean
+
+# 多章连审：自动按「第X章」切分，查钩子重复、主角有没有输过、对手有没有动手
+python -m xinghe chapters examples/sample-3chapters.md --title 我在末世开超市 --genre 都市
+
+# 和你自己放的同类开篇对标（本地样本，不抓站）
+python -m xinghe benchmark examples/sample-draft.md --dir examples/benchmark-samples --genre 都市
 ```
 
 Windows PowerShell：
@@ -139,15 +145,20 @@ xinghe-editor/
 │   └── submission-check.md   # 投稿前清单
 ├── xinghe/
 │   ├── cli.py                # 命令行
-│   ├── heuristics.py         # 机器体检（纯标准库）
+│   ├── heuristics.py         # 单章机器体检（纯标准库）
+│   ├── chapters.py           # 切章 + 三章结构判断
+│   ├── benchmark.py          # 本地样本对标
 │   ├── prompt.py             # 提示词组装
 │   ├── llm.py                # OpenAI 兼容客户端
 │   └── report.py             # 报告渲染
 ├── examples/
-│   ├── sample-draft.md       # 故意写坏的示例稿
-│   └── sample-report.md      # 对应审稿报告
-├── tests/
-│   └── test_heuristics.py    # 8 个回归测试
+│   ├── sample-draft.md       # 故意写坏的单章示例
+│   ├── sample-3chapters.md   # 故意写坏的三章示例
+│   ├── sample-report.md      # 对应审稿报告
+│   └── benchmark-samples/    # 自制演示样本（不是别人的正文）
+├── benchmarks/
+│   └── README.md             # 样本库说明；你自己的样本放这里，已被 git 忽略
+├── tests/                    # 19 个回归测试
 └── docs/
     ├── architecture.md
     ├── publish-to-github.md
@@ -178,6 +189,48 @@ xinghe-editor/
 
 ---
 
+## 多章连审（v0.2）
+
+单章看不出的问题，三章连在一起就露了。`chapters` 会自动按「第X章 / 第 1 章 / Chapter N」切分，逐章跑体检，再判断章与章之间：
+
+| 全局检查 | 判定 |
+|---|---|
+| 钩子重复 | 前三章有两种以上同一结尾类型（总结/危机/揭秘/选择/反常/承诺） |
+| 主角没输过 | 前三章检不出失败、受伤、被压制 |
+| 连续两章没对手 | 两章都没有对手的动作 |
+| 每章都在讲设定 | 三章设定密度都 ≥20% |
+| 第一章没有人 | 前 300 字没有姓名或具体身份 |
+| 章长忽长忽短 | 最长章是短章的 2 倍以上 |
+
+`review` 也支持多章：直接把三章扔进去，提示词会自动带上结构摘要，模型除了开篇还要判三章有没有递进（会多耗一点 token）。
+
+> 这几条是**近似判断**，靠词表和位置，不理解语义。它说「没输过」不等于真没输，只等于没检出明确信号。
+
+---
+
+## 样本对标（v0.2）
+
+不做榜单抓取。原因有三个：站点有反爬、榜单每天变、把别人的正文塞进公开仓库有版权问题。
+
+改成你自己放样本：把 2–10 篇**同类、近期、成绩过得去**的开篇放进 `benchmarks/<分类>/`，跑：
+
+```bash
+python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
+```
+
+它输出逐篇对照表 + 中位数 + 差异项，只回答「你和同类哪里不一样」，不回答「你错」：
+
+| 差异 | 判定 |
+|---|---|
+| 设定密度高于样本 1.5 倍 | 高 |
+| 第一个冲突出现得比样本晚 8% 篇幅 | 中 |
+| 对话占比不到样本一半 | 低 |
+| 开头没有具体的人 | 高 |
+
+样本只在本机读，不上传、不联网。`.gitignore` 已排除 `benchmarks/*/`，只留说明文件。
+
+---
+
 ## 维护知识库
 
 1. **只收能溯源的**。每条星河观点必须带链接、日期、来源类型。
@@ -191,10 +244,9 @@ xinghe-editor/
 ## 路线图
 
 - [x] v0.1 机器体检 + 模型审稿 + Skill 入口
-- [ ] v0.2 支持多章合并审（前三章 / 前一万字）
-- [ ] v0.3 竞品对照：同分类榜单前三名的开篇结构比对
-- [ ] v0.4 审稿历史与改稿前后对比
-- [ ] v0.5 Web 单页版（本地打开，Key 只存浏览器）
+- [x] v0.2 多章连审（前三章结构判断）+ 本地样本对标
+- [ ] v0.3 审稿历史与改稿前后对比
+- [ ] v0.4 Web 单页版（本地打开，Key 只存浏览器）
 
 ---
 

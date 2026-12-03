@@ -151,7 +151,8 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
     stats.longest_paragraph = max((len(p) for p in paragraphs), default=0)
 
     if paragraphs:
-        dlg = sum(1 for p in paragraphs if ('"' in p or "“" in p or "”" in p))
+        marks = ('"', "“", "”", "「", "」", "『", "』")
+        dlg = sum(1 for p in paragraphs if any(m in p for m in marks))
         stats.dialogue_ratio = round(dlg / len(paragraphs), 2)
 
     head = _head(text, 0.30)

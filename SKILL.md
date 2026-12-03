@@ -51,7 +51,9 @@ description: 按起点编辑星河公开发言中的审稿口径，审阅网文�
 ## 快速用法
 
 ```bash
-python -m xinghe review draft.md --title 书名 --genre 都市
+python -m xinghe review draft.md --title 书名 --genre 都市     # 单章
+python -m xinghe chapters 前三章.md --title 书名               # 多章结构
+python -m xinghe benchmark draft.md --dir benchmarks/都市      # 和同类样本比
 ```
 
 没有 API Key 时：
@@ -60,3 +62,9 @@ python -m xinghe review draft.md --title 书名 --genre 都市
 python -m xinghe rules draft.md          # 只跑机器体检
 python -m xinghe prompt draft.md --lean  # 导出提示词，粘到任意模型
 ```
+
+## 多章与对标的口径
+
+- 多章只判结构：钩子有没有重复、主角有没有输过、对手有没有真动手、设定是不是每章都在讲。不判文笔，不判长线。
+- 对标只用用户自己放的样本，不抓榜单、不引用他人正文。结论只说明「和同类不一样」，不说明「错」。
+- 这两项都是近似判断，输出时要说明依据，别包装成定论。

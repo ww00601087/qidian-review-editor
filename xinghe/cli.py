@@ -2,7 +2,9 @@
 
 用法：
     python -m xinghe rules examples/sample-draft.md
-    python -m xinghe review examples/sample-draft.md --title 我在末世开超市 --genre 都市
+    python -m xinghe chapters examples/sample-3chapters.md
+    python -m xinghe review examples/sample-3chapters.md --title 我在末世开超市
+    python -m xinghe benchmark draft.md --dir benchmarks/都市 --genre 都市
     python -m xinghe prompt examples/sample-draft.md --lean
 """
 
@@ -13,10 +15,12 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .benchmark import compare, load_samples
+from .chapters import analyze_chapters, chapters_brief, split_chapters
 from .heuristics import analyze
 from .llm import LLMError, chat, config_from_env
 from .prompt import build_system, build_user
-from .report import render_json, render_machine, render_review
+from .report import render_benchmark, render_chapters, render_json, render_machine, render_review
 
 
 def _read_draft(path: str) -> str:
@@ -36,7 +40,13 @@ def _write(text: str, out: str | None) -> None:
         print(text)
 
 
+def _is_multi(draft: str) -> bool:
+    return len(split_chapters(draft)) > 1
+
+
 def _machine(draft: str, title: str, genre: str) -> dict:
+    if _is_multi(draft):
+        return analyze_chapters(draft, title=title, genre=genre)
     return analyze(draft, title=title, genre=genre)
 
 
@@ -47,11 +57,29 @@ def cmd_rules(args) -> None:
     _write(text, args.out)
 
 
+def cmd_chapters(args) -> None:
+    draft = _read_draft(args.draft)
+    result = analyze_chapters(draft, title=args.title, genre=args.genre)
+    text = render_json(result) if args.json else render_chapters(result)
+    _write(text, args.out)
+
+
+def cmd_benchmark(args) -> None:
+    draft = _read_draft(args.draft)
+    try:
+        samples = load_samples(args.dir)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
+    cmp = compare(draft, samples)
+    _write(render_benchmark(cmp, title=args.title, genre=args.genre), args.out)
+
+
 def cmd_prompt(args) -> None:
     draft = _read_draft(args.draft)
     result = _machine(draft, args.title, args.genre)
     system = build_system(lean=args.lean)
-    user = build_user(draft, title=args.title, genre=args.genre, machine=result)
+    brief = chapters_brief(result) if result.get("chapters") else ""
+    user = build_user(draft, title=args.title, genre=args.genre, machine=result, chapters_brief=brief)
     text = (
         "# 使用方法：把下面两段分别粘到「system」和「user」，任意模型都能跑。\n\n"
         "## SYSTEM\n\n" + system + "\n\n## USER\n\n" + user + "\n"
@@ -62,21 +90,24 @@ def cmd_prompt(args) -> None:
 def cmd_review(args) -> None:
     draft = _read_draft(args.draft)
     result = _machine(draft, args.title, args.genre)
+    multi = bool(result.get("chapters"))
+
+    if args.prompt_only or not (args.api_key or config_from_env()["api_key"]):
+        if not args.prompt_only:
+            print("[提示] 没有检测到 OPENAI_API_KEY，先输出机器体检。", file=sys.stderr)
+            print("[提示] 要看完整审稿：设置 API Key，或加 --prompt-only 自己粘到模型。\n", file=sys.stderr)
+        _write(render_chapters(result) if multi else render_machine(result), args.out)
+        return
+
     cfg = config_from_env()
     model = args.model or cfg["model"]
     base_url = args.base_url or cfg["base_url"]
     api_key = args.api_key or cfg["api_key"]
 
-    if args.prompt_only or not api_key:
-        if not api_key and not args.prompt_only:
-            print("[提示] 没有检测到 OPENAI_API_KEY，先输出机器体检。", file=sys.stderr)
-            print("[提示] 要看完整审稿：设置 API Key，或加 --prompt-only 自己粘到模型。\n", file=sys.stderr)
-        _write(render_machine(result), args.out)
-        return
-
+    brief = chapters_brief(result) if multi else ""
     messages = [
         {"role": "system", "content": build_system(lean=args.lean)},
-        {"role": "user", "content": build_user(draft, args.title, args.genre, result)},
+        {"role": "user", "content": build_user(draft, args.title, args.genre, result, brief)},
     ]
     try:
         text = chat(
@@ -89,7 +120,7 @@ def cmd_review(args) -> None:
     except LLMError as e:
         print(f"[错误] {e}", file=sys.stderr)
         print("已退回机器体检报告：\n", file=sys.stderr)
-        _write(render_machine(result), args.out)
+        _write(render_chapters(result) if multi else render_machine(result), args.out)
         raise SystemExit(2)
 
     _write(render_review(text, result, model, args.genre), args.out)
@@ -109,10 +140,20 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--genre", default="", help="分类，如 都市 / 玄幻 / 历史")
         sp.add_argument("--out", default=None, help="写入文件而不是打印")
 
-    sp = sub.add_parser("rules", help="只跑机器体检，不调用模型")
+    sp = sub.add_parser("rules", help="单章机器体检")
     common(sp)
     sp.add_argument("--json", action="store_true", help="输出 JSON")
     sp.set_defaults(func=cmd_rules)
+
+    sp = sub.add_parser("chapters", help="多章结构体检（前三章）")
+    common(sp)
+    sp.add_argument("--json", action="store_true", help="输出 JSON")
+    sp.set_defaults(func=cmd_chapters)
+
+    sp = sub.add_parser("benchmark", help="和本地同类开篇样本对标")
+    common(sp)
+    sp.add_argument("--dir", required=True, help="样本目录，如 benchmarks/都市")
+    sp.set_defaults(func=cmd_benchmark)
 
     sp = sub.add_parser("review", help="机器体检 + 模型审稿")
     common(sp)
