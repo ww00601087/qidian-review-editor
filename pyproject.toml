@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xinghe-editor"
+version = "0.1.0"
+description = "星河口径审稿 Agent：网文开篇体检与审稿报告（非官方）"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "xinghe-editor contributors" }]
+keywords = ["webnovel", "qidian", "agent", "llm", "writing", "review"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/OWNER/xinghe-editor"
+
+[project.scripts]
+xinghe = "xinghe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["xinghe*"]
