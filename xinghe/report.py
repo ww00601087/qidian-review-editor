@@ -7,6 +7,12 @@ from datetime import date
 
 SEV = {"high": "高", "mid": "中", "low": "低"}
 
+NOTE = "> 以上仅供参考，如果和你的意向违背，就当我抽风了。"
+
+
+def _note(text: str) -> str:
+    return text.rstrip() + "\n\n" + NOTE + "\n"
+
 CHECK_ROWS = [
     ("字数", lambda s: f"{s['chars']} 字"),
     ("段落", lambda s: f"{s['paragraphs']} 段，最长 {s['longest_paragraph']} 字"),
@@ -53,7 +59,7 @@ def render_machine(result: dict) -> str:
             f"- 改法：{f['fix']}",
             "",
         ]
-    return "\n".join(lines).rstrip() + "\n"
+    return _note("\n".join(lines))
 
 
 def render_review(
@@ -91,7 +97,7 @@ def render_review(
             )
         extra += "\n---\n\n"
 
-    return "\n".join(head) + extra + llm_text.strip() + "\n"
+    return _note("\n".join(head) + extra + llm_text.strip())
 
 
 def render_chapters(result: dict) -> str:
@@ -127,7 +133,7 @@ def render_chapters(result: dict) -> str:
             f"- 改法：{f['fix']}",
             "",
         ]
-    return "\n".join(lines).rstrip() + "\n"
+    return _note("\n".join(lines))
 
 
 def render_benchmark(cmp: dict, title: str = "", genre: str = "") -> str:
@@ -182,7 +188,7 @@ def render_benchmark(cmp: dict, title: str = "", genre: str = "") -> str:
         "> 样本是你自己放进目录的同类开篇，只在本机分析，不上传、不抓站。",
         "> 对照结果只说明「你和同类不一样」，不说明「你错」——但差异越大，越要知道自己为什么这么写。",
     ]
-    return "\n".join(lines).rstrip() + "\n"
+    return _note("\n".join(lines))
 
 
 def render_json(result: dict) -> str:

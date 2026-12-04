@@ -219,6 +219,8 @@ def build_doc(
         "",
         f"稿件位置：`{draft_link}`　审稿目录：`{project or '_审稿'}`",
         "",
+        "> 以上仅供参考，如果和你的意向违背，就当我抽风了。",
+        "",
     ]
     return "\n".join(front + body)
 

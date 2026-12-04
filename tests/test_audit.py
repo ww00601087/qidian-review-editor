@@ -30,6 +30,7 @@ class TestAudit(unittest.TestCase):
         self.assertIn("findings:", text)
         self.assertIn("改稿回执", text)
         self.assertIn("问题清单", text)
+        self.assertIn("就当我抽风了", text)
         # 正文一个字节都没动
         self.assertEqual(self.hash, hashlib.md5(self.draft.read_bytes()).hexdigest())
 
