@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from xinghe.reviewfile import audit_draft
+from editorx.reviewfile import audit_draft
 
 ROOT = Path(__file__).resolve().parent.parent
 SINGLE = ROOT / "examples" / "sample-draft.md"

@@ -5,14 +5,14 @@ title: 示例稿（故意写坏）
 genre: 
 score: 27
 level: 扑街相
-generated: 2026-12-04T09:09:31
+generated: 2026-12-04T09:15:57
 findings: R01,R04,R05,R07,R08,R09,R10,R12,R13,R14
 model: machine-only
 ---
 
 # 审稿单｜示例稿（故意写坏）
 
-> 由 xinghe-editor 生成（2026-12-04 09:09）。本文件只记录审稿，不改正文。
+> 由 editorx 生成（2026-12-04 09:15）。本文件只记录审稿，不改正文。
 > 作者在「改稿回执」里填状态；下次重审会自动对比，标了已改但问题仍在的会单独列出来。
 
 ## 一、结论
@@ -56,7 +56,7 @@ model: machine-only
 
 ## 四、编辑意见
 
-（本次只跑机器体检，未调用模型。要看完整审稿：`python -m xinghe audit 稿件.md --llm`）
+（本次只跑机器体检，未调用模型。要看完整审稿：`python -m editorx audit 稿件.md --llm`）
 
 ## 五、改稿回执（作者填）
 
@@ -81,6 +81,6 @@ model: machine-only
 
 ---
 
-稿件位置：`../sample-draft.md`　审稿目录：`_审稿/`（示例省略实际路径）
+稿件位置：`../sample-draft.md`　审稿目录：`../../../../../../AppData/Local/Temp/audit3`
 
 > 以上仅供参考，如果和你的意向违背，就当我抽风了。

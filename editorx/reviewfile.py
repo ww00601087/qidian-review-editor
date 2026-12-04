@@ -147,7 +147,7 @@ def build_doc(
     body = [
         f"# 审稿单｜{chapter or title or '未命名稿件'}",
         "",
-        f"> 由 xinghe-editor 生成（{now.strftime('%Y-%m-%d %H:%M')}）。本文件只记录审稿，不改正文。",
+        f"> 由 editorx 生成（{now.strftime('%Y-%m-%d %H:%M')}）。本文件只记录审稿，不改正文。",
         "> 作者在「改稿回执」里填状态；下次重审会自动对比，标了已改但问题仍在的会单独列出来。",
         "",
         "## 一、结论",
@@ -185,7 +185,7 @@ def build_doc(
     if model_text.strip():
         body.append(model_text.strip())
     else:
-        body.append("（本次只跑机器体检，未调用模型。要看完整审稿：`python -m xinghe audit 稿件.md --llm`）")
+        body.append("（本次只跑机器体检，未调用模型。要看完整审稿：`python -m editorx audit 稿件.md --llm`）")
 
     body += [
         "",

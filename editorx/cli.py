@@ -1,11 +1,11 @@
 """命令行入口。
 
 用法：
-    python -m xinghe rules examples/sample-draft.md
-    python -m xinghe chapters examples/sample-3chapters.md
-    python -m xinghe review examples/sample-3chapters.md --title 我在末世开超市
-    python -m xinghe benchmark draft.md --dir benchmarks/都市 --genre 都市
-    python -m xinghe prompt examples/sample-draft.md --lean
+    python -m editorx rules examples/sample-draft.md
+    python -m editorx chapters examples/sample-3chapters.md
+    python -m editorx review examples/sample-3chapters.md --title 我在末世开超市
+    python -m editorx benchmark draft.md --dir benchmarks/都市 --genre 都市
+    python -m editorx prompt examples/sample-draft.md --lean
 """
 
 from __future__ import annotations
@@ -180,8 +180,8 @@ def cmd_audit(args) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="xinghe",
-        description="星河口径审稿 Agent：网文开篇体检与审稿报告（非官方）。",
+        prog="editorx",
+        description="编辑X口径审稿 Agent：网文开篇体检与审稿报告（非官方）。",
     )
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)

@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from xinghe.chapters import analyze_chapters, split_chapters, hook_type
+from editorx.chapters import analyze_chapters, split_chapters, hook_type
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = (ROOT / "examples" / "sample-3chapters.md").read_text(encoding="utf-8")

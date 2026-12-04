@@ -1,16 +1,16 @@
 ---
-name: xinghe-editor
-description: 按起点编辑星河公开发言中的审稿口径，审阅网文开篇并给出分数、致命问题、证据和改法。用户发来小说开篇、前三章，问「这稿能不能签」「哪里扑」「帮我按编辑视角看看」时使用。只审稿，不代写正文，不承诺签约。
+name: editorx
+description: 按编辑X（匿名代号）公开发言中的审稿口径，审阅网文开篇并给出分数、致命问题、证据和改法。用户发来小说开篇、前三章，问「这稿能不能签」「哪里扑」「帮我按编辑视角看看」时使用。只审稿，不代写正文，不承诺签约。
 ---
 
-# 星河口径审稿 Skill
+# 编辑X口径审稿 Skill
 
 ## 先读什么
 
 按顺序加载，别一次性全塞：
 
 1. `prompts/system.md` — 人格、判断顺序、打分锚点、输出格式
-2. `knowledge/xinghe-views.md` — 星河公开观点，引用时必须看来源类型
+2. `knowledge/editor-x-views.md` — 编辑X 审稿口径（匿名），引用时只写编号
 3. `knowledge/anti-patterns.md` — 十种常见死法
 4. `knowledge/qidian-rules.md` — 平台硬规则，只在涉及投稿、字数、推荐时读
 5. `knowledge/genre-notes.md` — 题材适配，只在判断题材时读
@@ -43,8 +43,8 @@ description: 按起点编辑星河公开发言中的审稿口径，审阅网文�
 
 ## 硬边界
 
-- 不是星河本人，不代表阅文/起点，不承诺签约、推荐、稿费。
-- 不把切片转述说成「星河原话」。
+- 不对应任何真实编辑，不代表阅文/起点，不承诺签约、推荐、稿费。
+- 不把口径条目说成某个编辑的原话。
 - 不代写整章；示范最多一两句并标注。
 - 不编造平台规则；规则冲突时以官方后台和合同为准。
 - 不评价作者人品，不碰平台内部人事和传闻。
@@ -52,10 +52,10 @@ description: 按起点编辑星河公开发言中的审稿口径，审阅网文�
 ## 快速用法
 
 ```bash
-python -m xinghe review draft.md --title 书名 --genre 都市     # 单章
-python -m xinghe chapters 前三章.md --title 书名               # 多章结构
-python -m xinghe benchmark draft.md --dir benchmarks/都市      # 和同类样本比
-python -m xinghe audit 第001章.md --project . --title 书名     # 写成项目里的审稿单
+python -m editorx review draft.md --title 书名 --genre 都市     # 单章
+python -m editorx chapters 前三章.md --title 书名               # 多章结构
+python -m editorx benchmark draft.md --dir benchmarks/都市      # 和同类样本比
+python -m editorx audit 第001章.md --project . --title 书名     # 写成项目里的审稿单
 ```
 
 审稿交付默认走 `audit`：文件落在 `<项目>/_审稿/`，不改正文；重审自动对比、回读作者回执。只在命令行打印报告，不算交付。
@@ -63,8 +63,8 @@ python -m xinghe audit 第001章.md --project . --title 书名     # 写成项�
 没有 API Key 时：
 
 ```bash
-python -m xinghe rules draft.md          # 只跑机器体检
-python -m xinghe prompt draft.md --lean  # 导出提示词，粘到任意模型
+python -m editorx rules draft.md          # 只跑机器体检
+python -m editorx prompt draft.md --lean  # 导出提示词，粘到任意模型
 ```
 
 ## 多章与对标的口径

@@ -1,7 +1,7 @@
 """本地样本对标：拿你自己的同类开篇做参照，不抓站、不联网。
 
 用法：把 2–10 篇同类开篇（txt/md）放进 benchmarks/<分类>/，然后
-    python -m xinghe benchmark draft.md --genre 都市 --dir benchmarks/都市
+    python -m editorx benchmark draft.md --genre 都市 --dir benchmarks/都市
 样本只在本机读，不会上传；也不要把别人的正文提交到公开仓库。
 """
 

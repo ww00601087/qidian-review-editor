@@ -82,7 +82,7 @@
 | 层 | 文件 | 作用 |
 |---|---|---|
 | 人格层 | `prompts/system.md` | 判断顺序、打分锚点、语言风格、硬边界 |
-| 事实层 | `knowledge/xinghe-views.md` | 星河说过什么，来源类型是什么 |
+| 事实层 | `knowledge/editor-x-views.md` | 结论层面的审稿口径（V1–V27） |
 | 方法层 | `knowledge/anti-patterns.md`、`tools/*` | 怎么查、怎么给改法 |
 | 规则层 | `knowledge/qidian-rules.md` | 平台硬门槛，带时效声明 |
 | 上下文层 | `prompt.build_user()` | 稿件 + 机器体检结果 |
@@ -103,7 +103,7 @@
 
 - 长线审：把章节列表扩到十卷，加「每卷目标达成率」。
 - 改稿对比：存两次 `analyze` 的 JSON，diff 分数与 findings。
-- Web 版：`xinghe/` 原样复用，套一个本地 Flask/FastAPI 或纯前端。
+- Web 版：`editorx/` 原样复用，套一个本地 Flask/FastAPI 或纯前端。
 
 ## 不做的事
 

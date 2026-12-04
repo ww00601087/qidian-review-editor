@@ -1,9 +1,9 @@
-# 星河口径审稿 Agent
+# 编辑X口径审稿 Agent
 
-> 一个开源的网文开篇审稿 Agent：按起点编辑星河**公开发言里的审稿口径**，给分数、挑致命问题、留原文证据、出改稿动作。
+> 一个开源的网文开篇审稿 Agent：按一套自建的编辑审稿口径（代号「编辑X」）给分数、挑致命问题、留原文证据、出改稿动作。
 > 只审稿，不代写，不承诺签约。
 
-[![CI](https://github.com/OWNER/xinghe-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/xinghe-editor/actions/workflows/ci.yml)
+[![CI](https://github.com/OWNER/editorx/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/editorx/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 
@@ -11,12 +11,12 @@
 
 ## 先说清楚：这不是什么
 
-- **不是星河本人**，不是阅文/起点编辑，不代表平台。
+- **不对应任何真实编辑**，不是阅文/起点编辑，不代表平台。
 - **不承诺签约、推荐位、稿费**。任何「按这个改就能签」的说法都是骗人的。
-- **不编造他的话**。本项目里每条星河观点都标了来源类型：`[署名]`、`[媒体]`、`[切片]`、`[转述]`。切片和转述不是逐字稿，不能当原话引用。
+- **不编造引述**。知识库里只有结论层面的口径条目（V1–V27），不存原话、账号、时间、链接，也不声称对应某个真人。
 - **不替作者写正文**。默认只给「删哪、挪哪、补什么、换什么」。
 
-如果星河本人或阅文对项目名称、引用有异议，会立刻改名或下架。
+「编辑X」是匿名代号。若平台或任何个人对项目名称、内容有异议，会立刻改名或下架。
 
 ---
 
@@ -50,7 +50,7 @@
 ### 方式一：当 Agent Skill 用
 
 ```bash
-git clone https://github.com/OWNER/xinghe-editor.git
+git clone https://github.com/OWNER/editorx.git
 ```
 
 把整个目录放进你的 skills 目录，或在 Claude Code / Codex / Cursor 里直接打开 `SKILL.md`。模型会按 `prompts/system.md` 的口径审稿。
@@ -61,37 +61,37 @@ git clone https://github.com/OWNER/xinghe-editor.git
 
 ```bash
 # 只跑机器体检：字数、字墙、设定密度、AI 腔、章末钩子
-python -m xinghe rules examples/sample-draft.md --title 大道之始 --genre 玄幻
+python -m editorx rules examples/sample-draft.md --title 大道之始 --genre 玄幻
 
 # 机器体检 + 模型审稿（任意 OpenAI 兼容接口）
 export OPENAI_API_KEY=sk-xxx
 export OPENAI_BASE_URL=https://api.openai.com/v1   # 可换成 DeepSeek / Kimi / 本地 vLLM
 export OPENAI_MODEL=gpt-4o-mini
-python -m xinghe review examples/sample-draft.md --title 大道之始 --genre 玄幻
+python -m editorx review examples/sample-draft.md --title 大道之始 --genre 玄幻
 
 # 不想配 Key：导出提示词，自己粘到任意模型
-python -m xinghe prompt examples/sample-draft.md --lean
+python -m editorx prompt examples/sample-draft.md --lean
 
 # 多章连审：自动按「第X章」切分，查钩子重复、主角有没有输过、对手有没有动手
-python -m xinghe chapters examples/sample-3chapters.md --title 我在末世开超市 --genre 都市
+python -m editorx chapters examples/sample-3chapters.md --title 我在末世开超市 --genre 都市
 
 # 和你自己放的同类开篇对标（本地样本，不抓站）
-python -m xinghe benchmark examples/sample-draft.md --dir examples/benchmark-samples --genre 都市
+python -m editorx benchmark examples/sample-draft.md --dir examples/benchmark-samples --genre 都市
 
 # 把审稿写进写作项目：生成 _审稿/ 下的独立审稿单，不改正文
-python -m xinghe audit 第001章.md --project . --title 我在末世开超市
+python -m editorx audit 第001章.md --project . --title 我在末世开超市
 ```
 
 Windows PowerShell：
 
 ```powershell
 $env:OPENAI_API_KEY="sk-xxx"
-python -m xinghe review examples\sample-draft.md --title "大道之始"
+python -m editorx review examples\sample-draft.md --title "大道之始"
 ```
 
 ### 方式三：只读知识库
 
-不想跑代码，也可以直接读 `knowledge/`，当一份「星河口径 + 起点规则」的速查手册。
+不想跑代码，也可以直接读 `knowledge/`，当一份「编辑X口径 + 起点规则」的速查手册。
 
 ---
 
@@ -129,12 +129,12 @@ python -m xinghe review examples\sample-draft.md --title "大道之始"
 ## 项目结构
 
 ```text
-xinghe-editor/
+editorx/
 ├── SKILL.md                  # Agent Skill 入口
 ├── prompts/
 │   └── system.md             # 人格、判断顺序、打分锚点、输出格式
 ├── knowledge/
-│   ├── xinghe-views.md       # 星河公开观点（带来源类型）
+│   ├── editor-x-views.md       # 编辑X 审稿口径（匿名）
 │   ├── anti-patterns.md      # 十种常见死法
 │   ├── genre-notes.md        # 题材适配
 │   ├── qidian-rules.md       # 起点官方规则速查
@@ -147,7 +147,7 @@ xinghe-editor/
 │   ├── genre-fit.md          # 题材检查
 │   ├── fix-list.md           # 改稿清单
 │   └── submission-check.md   # 投稿前清单
-├── xinghe/
+├── editorx/
 │   ├── cli.py                # 命令行
 │   ├── heuristics.py         # 单章机器体检（纯标准库）
 │   ├── chapters.py           # 切章 + 三章结构判断
@@ -233,8 +233,8 @@ xinghe-editor/
 前面几个命令都是「打印报告」，看完就没了。`audit` 不一样：它把审稿写成你写作项目里的独立文件，和正文放在一起，能勾、能对比、能被别的脚本读。
 
 ```bash
-python -m xinghe audit 第001章.md --project . --title 我在末世开超市 --genre 都市
-python -m xinghe audit 前三章.md --project . --llm   # 单章时才调用模型写编辑意见
+python -m editorx audit 第001章.md --project . --title 我在末世开超市 --genre 都市
+python -m editorx audit 前三章.md --project . --llm   # 单章时才调用模型写编辑意见
 ```
 
 生成结构：
@@ -310,7 +310,7 @@ model: machine-only
 改成你自己放样本：把 2–10 篇**同类、近期、成绩过得去**的开篇放进 `benchmarks/<分类>/`，跑：
 
 ```bash
-python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
+python -m editorx benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
 ```
 
 它输出逐篇对照表 + 中位数 + 差异项，只回答「你和同类哪里不一样」，不回答「你错」：
@@ -328,11 +328,10 @@ python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
 
 ## 维护知识库
 
-1. **只收能溯源的**。每条星河观点必须带链接、日期、来源类型。
-2. **切片不等于原话**。第三方切片账号的标题是概括，标 `[切片]`。
-3. **有争议的单独标**。比如「过程也必须是多女主」是 NGA 转述、原视频未取得，标 `[转述]`，并注明争议大。
-4. **规则标日期**。起点规则会改版，`qidian-rules.md` 顶部写清整理时间和「以后台为准」。
-5. **不收传闻**。签约权、收费审稿这类没有原始证据的，不进知识库。
+1. **只收结论**。每条口径写成可执行的判断句，不写原话、不附链接、不记账号、时间、职位。
+2. **有争议的单列**。V22（多女主那条）标「有争议」，只作现象描述，不当写作要求。
+3. **规则标日期**。起点规则会改版，`qidian-rules.md` 顶部写清整理时间和「以后台为准」。
+4. **不收传闻与私人信息**。涉及具体编辑的身份、职务、收入、纠纷，一律不进知识库。
 
 ---
 
@@ -355,13 +354,13 @@ python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
 - [ranshangyanyin/writing-editor](https://github.com/ranshangyanyin/writing-editor)：单文件、本机、隐私友好的审稿助手，本项目沿用了「只审不写」「不带外部依赖」的克制。
 - [Calliope-Editor/writing-skills](https://github.com/Calliope-Editor/writing-skills)：critique-only 的 Agent Skills 思路。
 
-星河的观点来自他的公开署名文章、媒体采访、直播切片和网友转述，详见 [`knowledge/xinghe-views.md`](knowledge/xinghe-views.md)。
+口径条目为匿名整理，不指向具体个人、账号或机构，详见 [`knowledge/editor-x-views.md`](knowledge/editor-x-views.md)。
 
 ---
 
 ## 贡献
 
-见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。欢迎补充有出处的星河观点、修正规则时效、增加测试用例。
+见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。欢迎补充口径条目、修正规则时效、增加测试用例。
 
 ## License
 
@@ -369,4 +368,4 @@ MIT。见 [`LICENSE`](LICENSE)。
 
 ## 免责声明
 
-本项目与星河本人、阅文集团、起点中文网无任何隶属或合作关系。名称中的「星河」仅表示审稿口径的来源，不表示授权、代言或官方身份。所有分数均为模拟，不构成投稿建议或收益承诺。
+本项目与任何真实编辑、阅文集团、起点中文网无任何隶属或合作关系。名称中的「编辑X」仅表示审稿口径的来源，不表示授权、代言或官方身份。所有分数均为模拟，不构成投稿建议或收益承诺。

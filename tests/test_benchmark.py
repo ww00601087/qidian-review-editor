@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from xinghe.benchmark import compare, load_samples, profile
+from editorx.benchmark import compare, load_samples, profile
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = (ROOT / "examples" / "sample-draft.md").read_text(encoding="utf-8")

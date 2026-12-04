@@ -1,6 +1,6 @@
 import unittest
 
-from xinghe.heuristics import analyze
+from editorx.heuristics import analyze
 
 # 约 600 字、20 处破折号
 DASH = "他站在门口——没有进去——也没有回头。风把门吹开了一条缝——里面很黑——他听见有人咳嗽。\n" * 12

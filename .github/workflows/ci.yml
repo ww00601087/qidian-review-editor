@@ -21,4 +21,4 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
       - name: Smoke test CLI
-        run: python -m xinghe rules examples/sample-draft.md --title 大道之始 --genre 玄幻
+        run: python -m editorx rules examples/sample-draft.md --title 大道之始 --genre 玄幻

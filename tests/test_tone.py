@@ -1,6 +1,6 @@
 import unittest
 
-from xinghe.heuristics import analyze
+from editorx.heuristics import analyze
 
 FLAT_DIALOGUE = (
     "“你来了。”\n“坐。”\n“喝茶吗？”\n“不喝。”\n" * 8

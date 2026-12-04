@@ -19,10 +19,10 @@ sed -i 's/OWNER/你的用户名/g' README.md
 ## 2. 本地初始化
 
 ```bash
-cd xinghe-editor
+cd editorx
 git init
 git add .
-git commit -m "feat: 星河口径审稿 Agent v0.1.0"
+git commit -m "feat: 编辑X口径审稿 Agent v0.1.0"
 git branch -M main
 ```
 
@@ -31,13 +31,13 @@ git branch -M main
 在 GitHub 上新建一个空仓库，**不要**勾选 README / .gitignore / License，否则会冲突。
 
 ```bash
-git remote add origin https://github.com/你的用户名/xinghe-editor.git
+git remote add origin https://github.com/你的用户名/editorx.git
 git push -u origin main
 ```
 
 ## 4. 仓库设置
 
-- **About**：`网文开篇审稿 Agent｜按起点编辑星河的公开口径打分、挑问题、给改法。非官方，不代写。`
+- **About**：`网文开篇审稿 Agent｜按编辑X（匿名代号）的公开口径打分、挑问题、给改法。非官方，不代写。`
 - **Topics**：`webnovel` `qidian` `agent` `skill` `llm` `writing` `chinese` `review`
 - **License**：选 MIT（与 `LICENSE` 一致）
 - 打开 **Issues**，关掉 **Wiki**（知识都在仓库里）
@@ -56,7 +56,7 @@ git push origin v0.1.0
 在 README 顶部加一条：
 
 ```bash
-npx skills add 你的用户名/xinghe-editor
+npx skills add 你的用户名/editorx
 ```
 
 （如果你的目标环境支持 skills 安装器；不支持就保留 `git clone`。）
@@ -64,14 +64,14 @@ npx skills add 你的用户名/xinghe-editor
 ## 7. 发布前自查
 
 - [ ] `python -m unittest discover -s tests` 全绿
-- [ ] `python -m xinghe rules examples/sample-draft.md` 能出报告
+- [ ] `python -m editorx rules examples/sample-draft.md` 能出报告
 - [ ] README 里的链接没有 404
-- [ ] `knowledge/xinghe-views.md` 每条都有来源类型
+- [ ] `knowledge/editor-x-views.md` 每条都是结论句，无原话与个人信息
 - [ ] 免责声明在 README 前 20 行内
 - [ ] 没有把 `.env`、API Key、私人稿子提交上去
 
 ## 8. 以后维护
 
 - 规则改版：只改 `knowledge/qidian-rules.md`，并在文件头更新时间。
-- 新增星河观点：必须带链接 + 日期 + 来源类型，否则不收。
+- 新增口径条目：只写结论，不写原话、账号、时间、链接。
 - 版本节奏：知识库更新走 patch，新增能力走 minor。

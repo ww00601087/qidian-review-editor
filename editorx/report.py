@@ -72,7 +72,7 @@ def render_review(
     genre: str = "",
 ) -> str:
     head = [
-        f"# 星河口径审稿｜{result.get('title') or '未命名稿件'}",
+        f"# 编辑X口径审稿｜{result.get('title') or '未命名稿件'}",
         "",
         f"- 日期：{date.today().isoformat()}",
         f"- 模型：{model}",
@@ -82,8 +82,8 @@ def render_review(
     head += [
         f"- 机器粗评分：{result['score']} / 100（{result['level']}）",
         "",
-        "> 本报告由「星河口径审稿 Agent」生成。它模拟星河公开发言中的审稿口径，"
-        "不是星河本人，也不代表阅文/起点。引用其观点处已标注来源类型。",
+        "> 本报告由「编辑X口径审稿 Agent」生成。它模拟一套自建的编辑审稿口径，"
+        "不对应任何真实编辑，也不代表阅文/起点。引用口径处只标编号（V1–V27）。",
         "",
         "---",
         "",

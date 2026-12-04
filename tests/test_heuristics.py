@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 
-from xinghe.heuristics import analyze, count_hanzi, _hook_status
+from editorx.heuristics import analyze, count_hanzi, _hook_status
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "examples" / "sample-draft.md"

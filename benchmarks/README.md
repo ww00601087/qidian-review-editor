@@ -21,7 +21,7 @@ benchmarks/
 命令：
 
 ```
-python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
+python -m editorx benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
 ```
 
 仓库里带了一份自制的演示样本：`examples/benchmark-samples/及格开篇.md`，可以直接跑通看效果。

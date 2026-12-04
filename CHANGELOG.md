@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.1 (2026-12-04)
+
+### Changed
+- 品牌中立化：项目内不再出现任何真实编辑的姓名、账号、职位、原话或可定位来源，相关表述统一为匿名代号「编辑X」。
+- `knowledge/editor-x-views.md` 重写为 27 条结论层面的审稿口径，删除全部引述原文、视频编号、日期、文章标题与争议事件。
+- 包名、命令与目录统一为 `editorx`；README、SKILL、prompt、CI、LICENSE、测试导入同步。
+
+### Note
+- 命令统一用 `python -m editorx`。
+
 ## v0.5.0 (2026-12-04)
 
 ### Added
@@ -28,8 +38,8 @@
 ## v0.4.0 (2026-12-04)
 
 ### Added
-- `xinghe/reviewfile.py`：审稿落盘。写入 `<项目>/_审稿/`，每章一份，多章另有 `00_汇总.md`；正文一个字节不动。
-- `python -m xinghe audit`：把审稿写成项目内独立文件，支持 `--project`、`--out-dir`、`--llm`。
+- `editorx/reviewfile.py`：审稿落盘。写入 `<项目>/_审稿/`，每章一份，多章另有 `00_汇总.md`；正文一个字节不动。
+- `python -m editorx audit`：把审稿写成项目内独立文件，支持 `--project`、`--out-dir`、`--llm`。
 - 审稿单六段：结论 / 机器统计 / 问题清单（带勾选框）/ 编辑意见 / 改稿回执 / 与上一版对比。
 - front matter：`chapter`、`draft`、`score`、`level`、`findings`、`model`，供写作脚本读取。
 - 重审对比：已消失、仍存在、新增；回执标「已改」但复检仍在的，单独点名。
@@ -65,10 +75,10 @@
 ## v0.2.0 (2026-12-03)
 
 ### Added
-- `xinghe/chapters.py`：按「第X章 / 第 1 章 / Chapter N」切章；逐章体检 + 六项全局结构判断（钩子重复、主角没输过、连续两章无对手、每章讲设定、第一章无人、章长突变）。
-- `python -m xinghe chapters`：多章报告，含章节表、钩子分布、全局问题。
-- `xinghe/benchmark.py`：本地同类开篇对标。读取 `benchmarks/<分类>/` 下的 md/txt，输出逐篇对照、中位数、四项差异；只在本机读，不抓站。
-- `python -m xinghe benchmark`：对标命令。
+- `editorx/chapters.py`：按「第X章 / 第 1 章 / Chapter N」切章；逐章体检 + 六项全局结构判断（钩子重复、主角没输过、连续两章无对手、每章讲设定、第一章无人、章长突变）。
+- `python -m editorx chapters`：多章报告，含章节表、钩子分布、全局问题。
+- `editorx/benchmark.py`：本地同类开篇对标。读取 `benchmarks/<分类>/` 下的 md/txt，输出逐篇对照、中位数、四项差异；只在本机读，不抓站。
+- `python -m editorx benchmark`：对标命令。
 - `review` 支持多章：自动识别并给提示词附结构摘要。
 - `examples/sample-3chapters.md`（故意写坏的三章）、`examples/benchmark-samples/及格开篇.md`（自制演示样本）、`benchmarks/README.md`。
 - 6 个新测试（多章 9 项、对标 4 项逻辑），共 19 个。
@@ -89,10 +99,10 @@
 首个版本。
 
 ### Added
-- `prompts/system.md`：星河口径人格、五步判断、打分锚点、固定输出格式、硬边界。
-- `knowledge/`：星河公开观点（27 条，带来源类型）、十种常见死法、题材适配、起点官方规则速查、术语表。
+- `prompts/system.md`：编辑X口径人格、五步判断、打分锚点、固定输出格式、硬边界。
+- `knowledge/`：编辑X 审稿口径（27 条，结论层面）、十种常见死法、题材适配、起点官方规则速查、术语表。
 - `tools/`：评分卡、开篇体检表、追读检查、题材检查、改稿清单、投稿前清单。
-- `xinghe/`：零依赖 CLI，支持 `rules`（机器体检）、`review`（模型审稿）、`prompt`（导出提示词）。
+- `editorx/`：零依赖 CLI，支持 `rules`（机器体检）、`review`（模型审稿）、`prompt`（导出提示词）。
 - 机器体检 11 类规则：字数门槛、字墙、设定密度、抽象大词、分卷、对称句、AI 腔、章末钩子、讲义旁白、对话占比、开头无人。
 - `examples/`：故意写坏的示例稿 + 对应报告。
 - 8 个回归测试，GitHub Actions CI。

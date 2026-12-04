@@ -10,13 +10,13 @@ PROMPTS = ROOT / "prompts"
 KNOWLEDGE = ROOT / "knowledge"
 
 FULL_KNOWLEDGE = [
-    "xinghe-views.md",
+    "editor-x-views.md",
     "anti-patterns.md",
     "genre-notes.md",
     "qidian-rules.md",
     "glossary.md",
 ]
-LEAN_KNOWLEDGE = ["xinghe-views.md", "anti-patterns.md"]
+LEAN_KNOWLEDGE = ["editor-x-views.md", "anti-patterns.md"]
 
 
 def read_text(path: Path) -> str:
