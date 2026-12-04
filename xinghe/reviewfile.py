@@ -91,6 +91,9 @@ def _stat_table(stats: dict) -> str:
         f"| 对称句式 | {stats.get('parallel_hits', 0)} 处 |",
         f"| 破折号 | 每千字 {stats.get('dash_per_k', 0):.1f} 次 |",
         f"| 提示语/空转句 | {stats.get('prompt_colon_hits', 0)} 处 |",
+        f"| 对话语气词 | 每百字 {stats.get('tone_per_100', 0):.1f} 个（{stats.get('dialogue_paragraphs', 0)} 段） |",
+        f"| 伪精确量词 | 每千字 {stats.get('fake_precision_per_k', 0):.1f} 处 |",
+        f"| 「的」密度 | 每百字 {stats.get('de_per_100', 0):.1f} 个 |",
         f"| 句长波动 | CV {stats.get('sentence_cv', 0):.2f} |",
         f"| 章末钩子 | {stats.get('hook_note') or '有'} |",
     ]

@@ -28,6 +28,9 @@ CHECK_ROWS = [
     ("段落长度波动", lambda s: f"CV {s.get('paragraph_cv', 0):.2f}"),
     ("破折号", lambda s: f"每千字 {s.get('dash_per_k', 0):.1f} 次"),
     ("提示语/空转句", lambda s: f"{s.get('prompt_colon_hits', 0)} 处"),
+    ("对话语气词", lambda s: f"每百字 {s.get('tone_per_100', 0):.1f} 个（对话 {s.get('dialogue_paragraphs', 0)} 段）"),
+    ("伪精确量词", lambda s: f"每千字 {s.get('fake_precision_per_k', 0):.1f} 处"),
+    ("「的」密度", lambda s: f"每百字 {s.get('de_per_100', 0):.1f} 个"),
 ]
 
 

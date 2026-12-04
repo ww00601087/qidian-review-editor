@@ -51,6 +51,15 @@ PROMPT_COLON_PATTERNS = [
     r"(?:主要有以下|包括以下几|可以分为以下几|有以下几种)[^。\n]{0,12}[：:]",
 ]
 
+# 语气词：只看对话段。AI 的问题是「该有没有、有也不对人」
+TONE_WORDS = "啊呢吧嘛呗呀哦啦咯唉嗯嘿"
+
+# 伪精确量词：一丝、半寸、半分、三分……量了等于没量
+FAKE_PRECISION_RE = re.compile(
+    r"半寸|一寸|几寸|数寸|半尺|半息|半拍|半分|三分|七分|"
+    r"一丝|一抹|一缕|一毫|一瞬|须臾|一指"
+)
+
 EXPLAIN_PATTERNS = [
     r"所谓",
     r"也就是说",
@@ -105,6 +114,11 @@ class Stats:
     dash_per_k: float = 0.0
     prompt_colon_hits: int = 0
     list_leadin_hits: int = 0
+    dialogue_paragraphs: int = 0
+    tone_per_100: float = 0.0
+    fake_precision_hits: int = 0
+    fake_precision_per_k: float = 0.0
+    de_per_100: float = 0.0
 
 
 def count_hanzi(text: str) -> int:
@@ -207,6 +221,20 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
 
     stats.prompt_colon_hits = sum(len(re.findall(p, text)) for p in PROMPT_COLON_PATTERNS)
     stats.list_leadin_hits = len(re.findall(PROMPT_COLON_PATTERNS[1], text))
+
+    dlg_paras = [p for p in paragraphs if any(m in p for m in ('"', "“", "”", "「", "」", "『", "』"))]
+    stats.dialogue_paragraphs = len(dlg_paras)
+    if dlg_paras:
+        dtext = "".join(dlg_paras)
+        dchars = count_hanzi(dtext)
+        if dchars:
+            tone = sum(dtext.count(w) for w in TONE_WORDS)
+            stats.tone_per_100 = round(tone / (dchars / 100), 2)
+
+    stats.fake_precision_hits = len(FAKE_PRECISION_RE.findall(text))
+    if stats.chars:
+        stats.fake_precision_per_k = round(stats.fake_precision_hits / (stats.chars / 1000), 2)
+        stats.de_per_100 = round(text.count("的") / (stats.chars / 100), 2)
 
     findings: list[Finding] = []
 
@@ -369,7 +397,49 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
             group="pace",
         ))
 
-    # 13. 章末钩子
+    # 13. 语气词不足（只看对话段）
+    if stats.dialogue_paragraphs >= 3 and stats.tone_per_100 < 1.2:
+        findings.append(Finding(
+            "R21", "对话缺语气词", "mid",
+            f"对话 {stats.dialogue_paragraphs} 段，语气词每百字 {stats.tone_per_100} 个",
+            "AI 会把人话做「精炼」，对话变得僵硬、没有气口，读者读到该出情绪的地方会被噎住。"
+            "但语气词不是越多越好——重点是按人设分配，不是全员一个口癖。",
+            "按人物身份补「啊/呢/吧/嘛/呗」，同一角色固定用一两个，别所有人共用。",
+            group="voice",
+        ))
+
+    # 14. 伪精确量词
+    if stats.fake_precision_per_k >= 8:
+        m4 = FAKE_PRECISION_RE.search(text)
+        ev = _clip(text[max(0, m4.start() - 12): m4.end() + 12]) if m4 else f"共 {stats.fake_precision_hits} 处"
+        findings.append(Finding(
+            "R22", "伪精确量词堆砌", "high",
+            f"每千字 {stats.fake_precision_per_k} 处，如「{ev}」",
+            "「一丝提升」「半寸」「缓了半分」——量了等于没量。读者不会拿尺子读，只会觉得假。"
+            "关键不在词，在有没有后果：缩半寸要接着写刀擦过哪里，没后果就是装饰。",
+            "删掉没有后果的量词；要留就让它改变下一个动作或结果。",
+            group="style",
+        ))
+    elif stats.fake_precision_per_k >= 4:
+        findings.append(Finding(
+            "R23", "微量词偏多", "mid",
+            f"每千字 {stats.fake_precision_per_k} 处",
+            "一丝、一抹、半寸这类微量词密度偏高，情绪和变化会被写成同一个刻度。",
+            "挑一半换成具体动作或具体数量（「他退了半步，鞋跟踩空」比「退后半步」有用）。",
+            group="style",
+        ))
+
+    # 15. 修饰词堆砌
+    if stats.de_per_100 >= 9:
+        findings.append(Finding(
+            "R24", "「的」字堆砌", "mid",
+            f"每百字 {stats.de_per_100} 个「的」",
+            "修饰词多、定语套定语，是机器稿和翻译腔的共同特征；读者读起来累，画面反而糊。",
+            "一句话最多留一个「的」，其余改成动词或短句。",
+            group="style",
+        ))
+
+    # 16. 章末钩子
     if not has_hook:
         tail = text[-160:]
         anti = _hook_status(text)[1]
