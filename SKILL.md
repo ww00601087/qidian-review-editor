@@ -55,7 +55,10 @@ description: 按起点编辑星河公开发言中的审稿口径，审阅网文�
 python -m xinghe review draft.md --title 书名 --genre 都市     # 单章
 python -m xinghe chapters 前三章.md --title 书名               # 多章结构
 python -m xinghe benchmark draft.md --dir benchmarks/都市      # 和同类样本比
+python -m xinghe audit 第001章.md --project . --title 书名     # 写成项目里的审稿单
 ```
+
+审稿交付默认走 `audit`：文件落在 `<项目>/_审稿/`，不改正文；重审自动对比、回读作者回执。只在命令行打印报告，不算交付。
 
 没有 API Key 时：
 

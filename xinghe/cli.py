@@ -20,6 +20,7 @@ from .chapters import analyze_chapters, chapters_brief, split_chapters
 from .heuristics import analyze
 from .llm import LLMError, chat, config_from_env
 from .prompt import build_system, build_user
+from .reviewfile import audit_draft
 from .report import render_benchmark, render_chapters, render_json, render_machine, render_review
 
 
@@ -126,6 +127,57 @@ def cmd_review(args) -> None:
     _write(render_review(text, result, model, args.genre), args.out)
 
 
+def cmd_audit(args) -> None:
+    if args.draft == "-":
+        raise SystemExit("audit 需要真实文件路径，不能从 stdin 读")
+    draft_path = Path(args.draft)
+    if not draft_path.exists():
+        raise SystemExit(f"找不到文件：{args.draft}")
+
+    text = draft_path.read_text(encoding="utf-8-sig")
+    multi = _is_multi(text)
+    model_text = ""
+    model_label = "machine-only"
+
+    if args.llm:
+        if multi:
+            print("[提示] 多章暂不调用模型，先落盘逐章机器审稿；单章加 --llm 才有编辑意见。", file=sys.stderr)
+        else:
+            cfg = config_from_env()
+            api_key = args.api_key or cfg["api_key"]
+            if not api_key:
+                print("[提示] 没有 API Key，本次只写机器审稿。", file=sys.stderr)
+            else:
+                result = analyze(text, title=args.title, genre=args.genre)
+                messages = [
+                    {"role": "system", "content": build_system(lean=args.lean)},
+                    {"role": "user", "content": build_user(text, args.title, args.genre, result)},
+                ]
+                try:
+                    model_text = chat(
+                        messages,
+                        model=args.model or cfg["model"],
+                        base_url=args.base_url or cfg["base_url"],
+                        api_key=api_key,
+                        temperature=args.temperature,
+                    )
+                    model_label = args.model or cfg["model"]
+                except LLMError as e:
+                    print(f"[错误] {e}，本次只写机器审稿。", file=sys.stderr)
+
+    paths = audit_draft(
+        draft_path,
+        project_dir=Path(args.project) if args.project else None,
+        out_dir=Path(args.out_dir) if args.out_dir else None,
+        title=args.title,
+        genre=args.genre,
+        model_text=model_text,
+        model_label=model_label,
+    )
+    for p in paths:
+        print(f"已写入：{p}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="xinghe",
@@ -164,6 +216,18 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--lean", action="store_true", help="只带核心知识，省 token")
     sp.add_argument("--prompt-only", action="store_true", help="只出机器体检，不调模型")
     sp.set_defaults(func=cmd_review)
+
+    sp = sub.add_parser("audit", help="把审稿写成写作项目里的独立文件（不改正文）")
+    common(sp)
+    sp.add_argument("--project", default=None, help="写作项目根目录，默认稿件所在目录")
+    sp.add_argument("--out-dir", default=None, help="审稿目录，默认 <project>/_审稿")
+    sp.add_argument("--llm", action="store_true", help="单章时额外调用模型写编辑意见")
+    sp.add_argument("--model", default=None)
+    sp.add_argument("--base-url", default=None)
+    sp.add_argument("--api-key", default=None)
+    sp.add_argument("--temperature", type=float, default=0.3)
+    sp.add_argument("--lean", action="store_true")
+    sp.set_defaults(func=cmd_audit)
 
     sp = sub.add_parser("prompt", help="导出可直接粘贴的 system/user 提示词")
     common(sp)

@@ -77,6 +77,9 @@ python -m xinghe chapters examples/sample-3chapters.md --title 我在末世开�
 
 # 和你自己放的同类开篇对标（本地样本，不抓站）
 python -m xinghe benchmark examples/sample-draft.md --dir examples/benchmark-samples --genre 都市
+
+# 把审稿写进写作项目：生成 _审稿/ 下的独立审稿单，不改正文
+python -m xinghe audit 第001章.md --project . --title 我在末世开超市
 ```
 
 Windows PowerShell：
@@ -149,6 +152,7 @@ xinghe-editor/
 │   ├── heuristics.py         # 单章机器体检（纯标准库）
 │   ├── chapters.py           # 切章 + 三章结构判断
 │   ├── benchmark.py          # 本地样本对标
+│   ├── reviewfile.py         # 审稿落盘：写作项目里的独立审稿单
 │   ├── prompt.py             # 提示词组装
 │   ├── llm.py                # OpenAI 兼容客户端
 │   └── report.py             # 报告渲染
@@ -159,7 +163,7 @@ xinghe-editor/
 │   └── benchmark-samples/    # 自制演示样本（不是别人的正文）
 ├── benchmarks/
 │   └── README.md             # 样本库说明；你自己的样本放这里，已被 git 忽略
-├── tests/                    # 24 个回归测试
+├── tests/                    # 28 个回归测试
 └── docs/
     ├── architecture.md
     ├── publish-to-github.md
@@ -207,6 +211,62 @@ xinghe-editor/
 3. 平台口径只引公告原词，不编造量化分数线。
 
 误报不是理论问题：朱雀官方承认网文、小学生作文容易误判；Pangram 曾把一位否认用 AI 的作家判为 78% AI，出版商据此撤稿。
+
+---
+
+## 审稿落到写作项目（v0.4）
+
+前面几个命令都是「打印报告」，看完就没了。`audit` 不一样：它把审稿写成你写作项目里的独立文件，和正文放在一起，能勾、能对比、能被别的脚本读。
+
+```bash
+python -m xinghe audit 第001章.md --project . --title 我在末世开超市 --genre 都市
+python -m xinghe audit 前三章.md --project . --llm   # 单章时才调用模型写编辑意见
+```
+
+生成结构：
+
+```text
+我的小说/
+├── 第001章.md            # 正文，一个字不动
+└── _审稿/
+    ├── 第001章_审稿.md   # 审稿单
+    ├── 00_汇总.md        # 多章时才有
+    └── _history/         # 每次重审，旧版自动归档
+```
+
+审稿单固定六段：
+
+| 段 | 内容 |
+|---|---|
+| 一、结论 | 分数、问题数量、能不能投 |
+| 二、机器统计 | 字数、设定密度、AI 特征等 |
+| 三、问题清单 | 表格：ID、级别、证据、改法、勾选框 |
+| 四、编辑意见 | 调了模型才有 |
+| 五、改稿回执 | 作者填「已改 / 不修 / 未改」 |
+| 六、与上一版对比 | 分数变化、已消失、仍存在、新增 |
+
+**它能接进流水线**：文件头有 front matter，脚本可以直接读。
+
+```yaml
+---
+chapter: 单章
+draft: ../第001章.md
+score: 27
+level: 扑街相
+findings: R01,R05,R07,R09,R10,R12
+model: machine-only
+---
+```
+
+`findings` 是本次命中的问题 ID，`score` 是机器分。你的写作脚本可以据此决定「这章没过，先别发」。
+
+**重审会做三件有用的事**：
+
+1. 旧版进 `_history/`，不丢证据。
+2. 对比问题 ID：哪些消失、哪些还在、哪些新增。
+3. 回读你的回执：标了「已改」但复检仍在的，单独点名——通常意味着没改到点上。
+
+**它不改正文**，也不覆盖你手写的批注（批注请写在回执栏，重审会保留状态）。多章时每章一份审稿单，另有 `00_汇总.md` 放三章结构问题。
 
 ---
 
@@ -266,8 +326,10 @@ python -m xinghe benchmark 我的稿.md --dir benchmarks/都市 --genre 都市
 
 - [x] v0.1 机器体检 + 模型审稿 + Skill 入口
 - [x] v0.2 多章连审（前三章结构判断）+ 本地样本对标
-- [ ] v0.3 审稿历史与改稿前后对比
-- [ ] v0.4 Web 单页版（本地打开，Key 只存浏览器）
+- [x] v0.3 AI 写作特征检测（四项可数指标 + 知识库）
+- [x] v0.4 审稿单落盘：写作项目内独立文件、回执、历次对比
+- [ ] v0.5 长线一致性（人物、伏笔、时间线跨章检查）
+- [ ] v0.6 Web 单页版（本地打开，Key 只存浏览器）
 
 ---
 
