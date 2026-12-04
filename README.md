@@ -79,6 +79,25 @@ editorx --version
 
 ---
 
+## ☁️ 在线运行 / 一键部署
+
+项目零依赖，任何装了 Python 3.9+ 的环境都能直接跑。三种打开方式：
+
+| 方式 | 链接 | 说明 |
+| --- | --- | --- |
+| GitHub Codespaces | [一键起云端环境](https://codespaces.new/ww00601087/qidian-review-editor) | 按 `.devcontainer` 自动装好 Python 与包，开箱可用 |
+| github.dev | [浏览器里打开](https://github.dev/ww00601087/qidian-review-editor) | 不占机器资源，改完直接提交 |
+| 本地 AI IDE（Trae / Cursor / VS Code） | 克隆上面那条 `git clone` 地址 | 项目根目录有 `AGENTS.md`，AI 会自动按项目规则跑 |
+
+云端环境起来后，直接在终端执行：
+
+```bash
+python -m editorx rules examples/sample-draft.md
+python -m unittest discover -s tests -v
+```
+
+---
+
 ## 用法
 
 ```bash
