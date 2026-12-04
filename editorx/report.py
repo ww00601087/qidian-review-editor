@@ -7,11 +7,9 @@ from datetime import date
 
 SEV = {"high": "高", "mid": "中", "low": "低"}
 
-NOTE = "> 以上仅供参考，如果和你的意向违背，就当我抽风了。"
-
 
 def _note(text: str) -> str:
-    return text.rstrip() + "\n\n" + NOTE + "\n"
+    return text.rstrip() + "\n"
 
 CHECK_ROWS = [
     ("字数", lambda s: f"{s['chars']} 字"),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布
+
+### Changed
+- 移除审稿单末尾的固定免责声明：`report.py` 的 `NOTE` 与 `reviewfile.py` 的落盘尾注已删除，`prompts/system.md` 的「末尾声明」段落与对应边界条款同步移除，示例审稿单、README 一并清理。
+
 ## v0.7.0 (2026-12-04)
 
 ### Added
