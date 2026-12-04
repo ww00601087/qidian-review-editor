@@ -18,6 +18,10 @@ CHECK_ROWS = [
     ("讲义式旁白", lambda s: f"{s['explain_hits']} 处"),
     ("章末钩子", lambda s: s.get("hook_note") or "、".join(s["hook_words"]) or "无"),
     ("平均句长", lambda s: f"{s['avg_sentence_len']} 字"),
+    ("句长波动", lambda s: f"CV {s.get('sentence_cv', 0):.2f}"),
+    ("段落长度波动", lambda s: f"CV {s.get('paragraph_cv', 0):.2f}"),
+    ("破折号", lambda s: f"每千字 {s.get('dash_per_k', 0):.1f} 次"),
+    ("提示语/空转句", lambda s: f"{s.get('prompt_colon_hits', 0)} 处"),
 ]
 
 

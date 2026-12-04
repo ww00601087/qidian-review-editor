@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, asdict, field
+from statistics import mean, pstdev
 
 # 设定/系统类词：出现在开头比例过高，说明在讲设定而不是讲故事
 SETTING_WORDS = [
@@ -40,6 +41,14 @@ HOOK_WORDS = [
 ANTI_HOOK = [
     "才刚刚开始", "只是开始", "一切都才", "新的篇章", "未完待续",
     "他知道，这一切", "未来的路还很长", "故事，才刚刚",
+    "综上所述", "由此可见", "这才是", "底层逻辑", "愿我们", "愿你我",
+    "归根结底", "说到底",
+]
+
+# 提示语冒号 / 空转句：删掉这几个字，意思不变
+PROMPT_COLON_PATTERNS = [
+    r"(?:核心是|关键是|说白了|本质上|重点在于|问题在于|具体来说|具体而言)[：:]",
+    r"(?:主要有以下|包括以下几|可以分为以下几|有以下几种)[^。\n]{0,12}[：:]",
 ]
 
 EXPLAIN_PATTERNS = [
@@ -91,6 +100,11 @@ class Stats:
     hook_words: list[str] = field(default_factory=list)
     hook_note: str = ""
     avg_sentence_len: float = 0.0
+    sentence_cv: float = 0.0
+    paragraph_cv: float = 0.0
+    dash_per_k: float = 0.0
+    prompt_colon_hits: int = 0
+    list_leadin_hits: int = 0
 
 
 def count_hanzi(text: str) -> int:
@@ -176,9 +190,23 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
 
     sentences = [s for s in re.split(r"[。！？\n]", text) if s.strip()]
     if sentences:
-        stats.avg_sentence_len = round(
-            sum(count_hanzi(s) for s in sentences) / len(sentences), 1
-        )
+        lens = [count_hanzi(s) for s in sentences]
+        if lens and mean(lens) > 0:
+            stats.avg_sentence_len = round(mean(lens), 1)
+            if len(lens) >= 10:
+                stats.sentence_cv = round(pstdev(lens) / mean(lens), 2)
+
+    if len(paragraphs) >= 6:
+        plens = [count_hanzi(p) for p in paragraphs]
+        if plens and mean(plens) > 0:
+            stats.paragraph_cv = round(pstdev(plens) / mean(plens), 2)
+
+    dash = len(re.findall(r"—+|――", text))
+    if stats.chars:
+        stats.dash_per_k = round(dash / (stats.chars / 1000), 2)
+
+    stats.prompt_colon_hits = sum(len(re.findall(p, text)) for p in PROMPT_COLON_PATTERNS)
+    stats.list_leadin_hits = len(re.findall(PROMPT_COLON_PATTERNS[1], text))
 
     findings: list[Finding] = []
 
@@ -289,7 +317,59 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
             group="style",
         ))
 
-    # 8. 章末钩子
+    # 9. 破折号密度
+    if stats.chars >= 300 and stats.dash_per_k >= 12:
+        findings.append(Finding(
+            "R16", "破折号密度过高", "high",
+            f"破折号每千字 {stats.dash_per_k} 次",
+            "中文语料实测 AI 约 2.38 次/千字、人类约 0.80 次/千字；但这是弱信号，"
+            "不同模型之间能差 40 倍，只说明密度异常，不能据此判定是机器写的。",
+            "能换逗号、句号的就换，全篇留 1–3 处真正需要的。",
+            group="style",
+        ))
+    elif stats.chars >= 300 and stats.dash_per_k >= 6:
+        findings.append(Finding(
+            "R17", "破折号偏多", "mid",
+            f"破折号每千字 {stats.dash_per_k} 次",
+            "密度已经高于常见人类文本，读起来会有「机器补语」的节奏。",
+            "删掉一半，优先删解释性的那种（「——也就是说」「——这意味着」）。",
+            group="style",
+        ))
+
+    # 10. 提示语冒号 / 空转句
+    if stats.prompt_colon_hits >= 3:
+        m3 = re.search(PROMPT_COLON_PATTERNS[0], text) or re.search(PROMPT_COLON_PATTERNS[1], text)
+        ev = _clip(m3.group(0)) if m3 else f"共 {stats.prompt_colon_hits} 处"
+        findings.append(Finding(
+            "R18", "提示语与空转句", "mid",
+            f"命中 {stats.prompt_colon_hits} 处（列出清单式 {stats.list_leadin_hits} 处），如「{ev}」",
+            "删掉这几个字，意思不变，就是在空转。中文实测提示语冒号是人类的 3.8 倍、"
+            "只说「有以下几种」却不给内容的空转句是 9.4 倍。",
+            "直接说事，别先报节目单。",
+            group="style",
+        ))
+
+    # 11. 句长过于均匀
+    if stats.sentence_cv and stats.sentence_cv < 0.35 and len(sentences) >= 15:
+        findings.append(Finding(
+            "R19", "句长过于均匀", "mid",
+            f"句长变异系数 {stats.sentence_cv}（低于 0.35），平均 {stats.avg_sentence_len} 字",
+            "人类长短句交错，机器句长稳定。ACL 2026 实测：AI 文本后段波动比人类低 24%–32%。",
+            "插一句 3–5 字的短句，或把一句长的拆成两句；别通篇一个长度。",
+            group="pace",
+        ))
+
+    # 12. 段落长度过于整齐
+    if stats.paragraph_cv and stats.paragraph_cv < 0.28:
+        findings.append(Finding(
+            "R20", "段落长度过于整齐", "low",
+            f"段落长度变异系数 {stats.paragraph_cv}",
+            "每段都差不多长，读起来像排版稿；真人会有一段只写一句话。",
+            "让某一段只剩一句，让另一段多写两句。",
+            group="pace",
+        ))
+
+    # 13. 章末钩子
     if not has_hook:
         tail = text[-160:]
         anti = _hook_status(text)[1]

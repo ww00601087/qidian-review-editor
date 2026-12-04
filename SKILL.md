@@ -14,6 +14,7 @@ description: 按起点编辑星河公开发言中的审稿口径，审阅网文�
 3. `knowledge/anti-patterns.md` — 十种常见死法
 4. `knowledge/qidian-rules.md` — 平台硬规则，只在涉及投稿、字数、推荐时读
 5. `knowledge/genre-notes.md` — 题材适配，只在判断题材时读
+6. `knowledge/ai-writing-signals.md` — AI 写作特征速查（强/弱信号、网文专项、误报边界），只在判断 AI 味时读
 
 工具按需读：
 
