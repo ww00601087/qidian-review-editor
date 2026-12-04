@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/OWNER/editorx"
+Homepage = "https://github.com/ww00601087/editorx"
 
 [project.scripts]
 editorx = "editorx.cli:main"

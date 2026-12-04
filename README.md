@@ -65,7 +65,7 @@ editorx/
 要求 Python 3.9+，无第三方依赖。
 
 ```bash
-git clone https://github.com/OWNER/editorx.git
+git clone https://github.com/ww00601087/editorx.git
 cd editorx
 python -m editorx --version
 ```
