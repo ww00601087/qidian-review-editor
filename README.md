@@ -65,8 +65,8 @@ editorx/
 要求 Python 3.9+，无第三方依赖。
 
 ```bash
-git clone https://github.com/ww00601087/editorx.git
-cd editorx
+git clone https://github.com/ww00601087/qidian-review-editor.git
+cd qidian-review-editor
 python -m editorx --version
 ```
 

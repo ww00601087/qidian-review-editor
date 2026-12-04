@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ww00601087/editorx"
+Homepage = "https://github.com/ww00601087/qidian-review-editor"
 
 [project.scripts]
 editorx = "editorx.cli:main"
