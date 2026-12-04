@@ -160,6 +160,7 @@ xinghe-editor/
 │   ├── sample-draft.md       # 故意写坏的单章示例
 │   ├── sample-3chapters.md   # 故意写坏的三章示例
 │   ├── sample-report.md      # 对应审稿报告
+│   ├── sample-audit.md       # 项目内审稿单示例（audit 生成）
 │   └── benchmark-samples/    # 自制演示样本（不是别人的正文）
 ├── benchmarks/
 │   └── README.md             # 样本库说明；你自己的样本放这里，已被 git 忽略
