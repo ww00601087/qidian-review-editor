@@ -31,6 +31,9 @@ CHECK_ROWS = [
     ("对话语气词", lambda s: f"每百字 {s.get('tone_per_100', 0):.1f} 个（对话 {s.get('dialogue_paragraphs', 0)} 段）"),
     ("伪精确量词", lambda s: f"每千字 {s.get('fake_precision_per_k', 0):.1f} 处"),
     ("「的」密度", lambda s: f"每百字 {s.get('de_per_100', 0):.1f} 个"),
+    ("语气标签", lambda s: f"每千字 {s.get('tone_label_per_k', 0):.1f} 处"),
+    ("生理反应 / 冷静类词", lambda s: f"{s.get('body_reaction_hits', 0)} 处 / {s.get('calm_hits', 0)} 处"
+        + ("（设定已声明冷静，豁免）" if s.get("calm_exempt") else "")),
 ]
 
 

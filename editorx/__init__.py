@@ -4,4 +4,4 @@
 按 prompts/system.md 的口径出一份完整报告。
 """
 
-__version__ = "0.5.1"
+__version__ = "0.6.0"

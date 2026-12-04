@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .heuristics import analyze
 from .chapters import analyze_chapters, split_chapters
+from .settings import load as load_settings
 
 BOX = "☐"
 STATUS_KEYS = ("已改", "不修", "未改")
@@ -94,6 +95,9 @@ def _stat_table(stats: dict) -> str:
         f"| 对话语气词 | 每百字 {stats.get('tone_per_100', 0):.1f} 个（{stats.get('dialogue_paragraphs', 0)} 段） |",
         f"| 伪精确量词 | 每千字 {stats.get('fake_precision_per_k', 0):.1f} 处 |",
         f"| 「的」密度 | 每百字 {stats.get('de_per_100', 0):.1f} 个 |",
+        f"| 语气标签 | 每千字 {stats.get('tone_label_per_k', 0):.1f} 处 |",
+        f"| 生理反应 / 冷静类词 | {stats.get('body_reaction_hits', 0)} 处 / {stats.get('calm_hits', 0)} 处"
+        + ("（设定已声明冷静，豁免）" if stats.get("calm_exempt") else "") + " |",
         f"| 句长波动 | CV {stats.get('sentence_cv', 0):.2f} |",
         f"| 章末钩子 | {stats.get('hook_note') or '有'} |",
     ]
@@ -120,6 +124,7 @@ def build_doc(
     chapter: str = "",
     now: datetime | None = None,
     project: str = "",
+    settings_list: list[str] | None = None,
 ) -> str:
     now = now or datetime.now()
     findings = result["findings"]
@@ -158,13 +163,24 @@ def build_doc(
         f"低 {sum(1 for f in findings if f['severity']=='low')}）",
         f"- 现在能不能投：{_verdict(result)}",
         "",
-        "## 二、机器统计",
+    ]
+    settings_list = settings_list or []
+    body += ["## 二、先读的设定", ""]
+    if settings_list:
+        body.append("审稿前已读以下文件，人设、题材、主线以这些为准：")
+        body.append("")
+        body += [f"- `{s}`" for s in settings_list]
+    else:
+        body.append("项目里没有找到设定文件（`_设定/`、大纲、人设、框架等）。若主角本就是冷静型，把人设放进去，`R26` 会自动豁免。")
+    body += [
+        "",
+        "## 三、机器统计",
         "",
         _stat_table(result["stats"]),
         "",
-        "## 三、问题清单",
-        "",
     ]
+    body.append("## 四、问题清单")
+    body.append("")
 
     if findings:
         body += [
@@ -181,7 +197,7 @@ def build_doc(
     else:
         body.append("没有命中机器可检的形式问题。故事好不好看，机器看不出来。")
 
-    body += ["", "## 四、编辑意见", ""]
+    body += ["", "## 五、编辑意见", ""]
     if model_text.strip():
         body.append(model_text.strip())
     else:
@@ -189,13 +205,13 @@ def build_doc(
 
     body += [
         "",
-        "## 五、改稿回执（作者填）",
+        "## 六、改稿回执（作者填）",
         "",
         "状态填「已改」「不修」「未改」。标了已改但复检仍在的，会在下一版对比里点出来。",
         "",
         _receipt_table(findings, receipts),
         "",
-        "## 六、与上一版对比",
+        "## 七、与上一版对比",
         "",
     ]
 
@@ -244,11 +260,15 @@ def audit_draft(
     genre: str = "",
     model_text: str = "",
     model_label: str = "machine-only",
+    settings_files: list[Path] | None = None,
 ) -> list[Path]:
     """写审稿文件，返回写入的路径列表。"""
     draft_path = Path(draft_path).resolve()
     if not draft_path.exists():
         raise FileNotFoundError(f"找不到稿件：{draft_path}")
+
+    settings_files = [Path(p) for p in (settings_files or [])]
+    setting_text = load_settings(settings_files) if settings_files else ""
 
     project = Path(project_dir).resolve() if project_dir else draft_path.parent
     target = Path(out_dir).resolve() if out_dir else project / "_审稿"
@@ -261,7 +281,7 @@ def audit_draft(
     written: list[Path] = []
 
     if len(chapters) == 1:
-        result = analyze(text, title=title, genre=genre)
+        result = analyze(text, title=title, genre=genre, setting_text=setting_text)
         name = _chapter_name(1, "", True, draft_path.stem)
         out_path = target / name
         prev = read_previous(out_path)
@@ -277,6 +297,7 @@ def audit_draft(
             chapter="",
             now=now,
             project=_rel(target, project) or "_审稿",
+            settings_list=[p.name for p in settings_files],
         )
         out_path.write_text(doc, encoding="utf-8")
         written.append(out_path)
@@ -284,7 +305,7 @@ def audit_draft(
 
     # 多章：每章一份 + 汇总
     for ch in chapters:
-        result = analyze(ch["text"], title=f"{title}·{ch['title']}", genre=genre)
+        result = analyze(ch["text"], title=f"{title}·{ch['title']}", genre=genre, setting_text=setting_text)
         out_path = target / _chapter_name(ch["index"], ch["title"], False, draft_path.stem)
         prev = read_previous(out_path)
         _archive(out_path, history, now)
@@ -299,6 +320,7 @@ def audit_draft(
             chapter=ch["title"],
             now=now,
             project=_rel(target, project) or "_审稿",
+            settings_list=[p.name for p in settings_files],
         )
         out_path.write_text(doc, encoding="utf-8")
         written.append(out_path)

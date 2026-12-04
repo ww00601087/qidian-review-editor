@@ -21,6 +21,8 @@ from .heuristics import analyze
 from .llm import LLMError, chat, config_from_env
 from .prompt import build_system, build_user
 from .reviewfile import audit_draft
+from .settings import discover as discover_settings
+from .settings import load as load_settings
 from .report import render_benchmark, render_chapters, render_json, render_machine, render_review
 
 
@@ -139,6 +141,21 @@ def cmd_audit(args) -> None:
     model_text = ""
     model_label = "machine-only"
 
+    project = Path(args.project) if args.project else draft_path.parent
+    settings_files: list[Path] = []
+    if args.settings:
+        for item in args.settings:
+            p = Path(item)
+            if p.is_dir():
+                settings_files += discover_settings(p)
+            elif p.exists():
+                settings_files.append(p)
+            else:
+                print(f"[提示] 找不到设定：{item}", file=sys.stderr)
+    else:
+        settings_files = discover_settings(project)
+    setting_text = load_settings(settings_files) if settings_files else ""
+
     if args.llm:
         if multi:
             print("[提示] 多章暂不调用模型，先落盘逐章机器审稿；单章加 --llm 才有编辑意见。", file=sys.stderr)
@@ -148,10 +165,13 @@ def cmd_audit(args) -> None:
             if not api_key:
                 print("[提示] 没有 API Key，本次只写机器审稿。", file=sys.stderr)
             else:
-                result = analyze(text, title=args.title, genre=args.genre)
+                result = analyze(text, title=args.title, genre=args.genre, setting_text=setting_text)
+                user = build_user(text, args.title, args.genre, result)
+                if setting_text:
+                    user = "## 项目设定（先读，再判稿）\n\n" + setting_text + "\n\n---\n\n" + user
                 messages = [
                     {"role": "system", "content": build_system(lean=args.lean)},
-                    {"role": "user", "content": build_user(text, args.title, args.genre, result)},
+                    {"role": "user", "content": user},
                 ]
                 try:
                     model_text = chat(
@@ -173,6 +193,7 @@ def cmd_audit(args) -> None:
         genre=args.genre,
         model_text=model_text,
         model_label=model_label,
+        settings_files=settings_files,
     )
     for p in paths:
         print(f"已写入：{p}")
@@ -221,6 +242,8 @@ def build_parser() -> argparse.ArgumentParser:
     common(sp)
     sp.add_argument("--project", default=None, help="写作项目根目录，默认稿件所在目录")
     sp.add_argument("--out-dir", default=None, help="审稿目录，默认 <project>/_审稿")
+    sp.add_argument("--settings", action="append", default=None,
+                    help="设定文件或目录（大纲/人设/框架），可重复；默认自动发现 <project>/_设定 等")
     sp.add_argument("--llm", action="store_true", help="单章时额外调用模型写编辑意见")
     sp.add_argument("--model", default=None)
     sp.add_argument("--base-url", default=None)

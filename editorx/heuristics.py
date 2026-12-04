@@ -60,6 +60,26 @@ FAKE_PRECISION_RE = re.compile(
     r"一丝|一抹|一缕|一毫|一瞬|须臾|一指"
 )
 
+# 语气标签：说话前先贴「语气平平」，等于替读者判了情绪死刑
+TONE_LABEL_RE = re.compile(
+    r"语气\s*(?:平平|平淡|平静|冰冷|淡漠|淡然|温和|轻柔|不善|低沉|毫无)|"
+    r"淡淡(?:地)?(?:说|道|开口|回答|问)|"
+    r"面无表情|毫无波澜|不带(?:一丝)?(?:情绪|表情)"
+)
+
+# 冷静类词：主角「稳」的痕迹
+CALM_RE = re.compile(
+    r"冷静|平静|镇定|沉住气|不动声色|面不改色|按捺|压住(?:火|嗓子|情绪|声音)|"
+    r"没(?:有)?(?:说话|开口|动|抬头|还嘴|回头)|不慌"
+)
+
+# 生理反应：活人被骗不过去的那一下
+BODY_REACTION_RE = re.compile(
+    r"手(?:一)?(?:抖|颤)|耳鸣|心跳(?:加快|如鼓|乱)|喉头(?:发紧|一紧)|"
+    r"后颈(?:发凉|一凉)|发麻|掌心(?:出汗|发湿|全是汗)|胃里(?:一沉|翻)|"
+    r"腿(?:发软|一软)|喘不上气|想吐|眼眶(?:发酸|发热)|汗(?:下来|浸|湿)"
+)
+
 EXPLAIN_PATTERNS = [
     r"所谓",
     r"也就是说",
@@ -119,6 +139,12 @@ class Stats:
     fake_precision_hits: int = 0
     fake_precision_per_k: float = 0.0
     de_per_100: float = 0.0
+    tone_label_hits: int = 0
+    tone_label_per_k: float = 0.0
+    calm_hits: int = 0
+    body_reaction_hits: int = 0
+    setting_files: int = 0
+    calm_exempt: bool = False
 
 
 def count_hanzi(text: str) -> int:
@@ -169,8 +195,12 @@ def _hook_status(text: str) -> tuple[bool, str]:
     return False, ""
 
 
-def analyze(text: str, title: str = "", genre: str = "") -> dict:
-    """返回 {stats, findings, score, level}。"""
+def analyze(text: str, title: str = "", genre: str = "", setting_text: str = "") -> dict:
+    """返回 {stats, findings, score, level}。
+
+    setting_text：项目里的大纲/人设/设定文本。只用来判断「冷静是不是设定」，
+    不参与打分——设定写得再全，也救不了一章没戏的稿子。
+    """
     paragraphs = split_paragraphs(text)
     stats = Stats()
     stats.chars = count_hanzi(text)
@@ -235,6 +265,16 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
     if stats.chars:
         stats.fake_precision_per_k = round(stats.fake_precision_hits / (stats.chars / 1000), 2)
         stats.de_per_100 = round(text.count("的") / (stats.chars / 100), 2)
+
+    stats.tone_label_hits = len(TONE_LABEL_RE.findall(text))
+    if stats.chars:
+        stats.tone_label_per_k = round(stats.tone_label_hits / (stats.chars / 1000), 2)
+    stats.calm_hits = len(CALM_RE.findall(text))
+    stats.body_reaction_hits = len(BODY_REACTION_RE.findall(text))
+
+    # 设定里明确写了「冷静/面瘫/寡言」，就不按「不像活人」扣分
+    if setting_text and re.search(r"冷静|面瘫|寡言|沉默寡言|克制|不动声色|喜怒不形于色", setting_text):
+        stats.calm_exempt = True
 
     findings: list[Finding] = []
 
@@ -437,6 +477,35 @@ def analyze(text: str, title: str = "", genre: str = "") -> dict:
             "修饰词多、定语套定语，是机器稿和翻译腔的共同特征；读者读起来累，画面反而糊。",
             "一句话最多留一个「的」，其余改成动词或短句。",
             group="style",
+        ))
+
+    # 17. 语气标签代替情绪
+    if stats.tone_label_per_k >= 3:
+        m5 = TONE_LABEL_RE.search(text)
+        ev5 = _clip(text[max(0, m5.start() - 12): m5.end() + 12]) if m5 else f"共 {stats.tone_label_hits} 处"
+        findings.append(Finding(
+            "R25", "用语气标签代替情绪", "high" if stats.tone_label_per_k >= 6 else "mid",
+            f"每千字 {stats.tone_label_per_k} 处，如「{ev5}」",
+            "先说「语气平平」，等于替读者把情绪判了死刑。活人说话有气息、有音量、有停顿，"
+            "不靠形容词标注。标签越多，人越像木的。",
+            "删掉标签，换成听得见、看得见的东西：他把碗放下才开口／声音压在喉咙里／说到一半停了半拍。",
+            group="voice",
+        ))
+
+    # 18. 主角太稳：默认报，人设声明冷静才豁免
+    if (not stats.calm_exempt
+            and stats.body_reaction_hits <= 1
+            and stats.dialogue_paragraphs >= 8
+            and stats.calm_hits >= 3):
+        m6 = CALM_RE.search(text)
+        ev6 = _clip(text[max(0, m6.start() - 12): m6.end() + 12]) if m6 else f"共 {stats.calm_hits} 处"
+        findings.append(Finding(
+            "R26", "主角太稳，不像活人（先确认人设）", "low",
+            f"冷静类词 {stats.calm_hits} 处（如「{ev6}」），生理反应 0 处，对话 {stats.dialogue_paragraphs} 段",
+            "从头到尾不慌不抖，最重的反应只是皱眉、青筋跳。读者贴不上这个人——"
+            "活人被吓到，是身体先动、嘴后动。除非人设写明他是冷静型；就算是，也得写成「压出来的冷静」。",
+            "给一次真失控：手抖、耳鸣、想吐、说话破音。若人设就是冷静型，把这条写进 `_设定/人设.md`，本项目会自动豁免。",
+            group="voice",
         ))
 
     # 16. 章末钩子
