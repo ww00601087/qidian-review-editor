@@ -8,6 +8,17 @@
 
 ---
 
+## 🧩 不想装 Python？用零安装版
+
+[`plugin/`](plugin/) 是同一套口径的**纯文本技能包**：没有 Python、没有 Node、没有任何依赖，丢进 AI 工具就能用。
+
+- 放技能目录：复制 `plugin/skills/qidian-review-editor/` 到工具的 skills 目录
+- 或者干脆：把 `plugin/skills/qidian-review-editor/SKILL.md` 全文粘进系统提示词
+
+100 项评分卡逐项判、诊断报告落盘，功能对齐 Python 版；区别是机器统计为估算（会标「约」），精确计算仍走 Python 版。详见 [plugin/README.md](plugin/README.md)。
+
+---
+
 ## ✨ 功能特色
 
 ### 核心能力

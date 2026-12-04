@@ -47,6 +47,7 @@ python -m unittest discover -s tests -v
 - `knowledge/`：口径与反模式知识库
 - `tools/`：评分卡与检查表
 - `docs/`：架构、评分卡说明、发布指引
+- `plugin/`：零安装的纯文本技能包；**改口径时必须与 `prompts/system.md` 同步**，两边清单和档位不能打架
 
 ## 边界
 
