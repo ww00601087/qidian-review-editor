@@ -47,7 +47,7 @@ python -m unittest discover -s tests -v
 - `knowledge/`：口径与反模式知识库
 - `tools/`：评分卡与检查表
 - `docs/`：架构、评分卡说明、发布指引
-- `plugin/`：零安装的纯文本技能包；**改口径时必须与 `prompts/system.md` 同步**，两边清单和档位不能打架
+- 零安装技能包在**独立仓库** `qidian-review-skill`（https://github.com/ww00601087/qidian-review-skill ），不在本仓库内。改口径时（100 项清单、档位、阈值）必须与该仓库同步，两边不能打架。
 
 ## 边界
 

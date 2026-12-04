@@ -10,12 +10,14 @@
 
 ## 🧩 不想装 Python？用零安装版
 
-[`plugin/`](plugin/) 是同一套口径的**纯文本技能包**：没有 Python、没有 Node、没有任何依赖，丢进 AI 工具就能用。
+零安装版是**独立仓库**：https://github.com/ww00601087/qidian-review-skill
 
-- 放技能目录：复制 `plugin/skills/qidian-review-editor/` 到工具的 skills 目录
-- 或者干脆：把 `plugin/skills/qidian-review-editor/SKILL.md` 全文粘进系统提示词
+那里是同一套口径的**纯文本技能包**——没有 Python、没有 Node、没有任何依赖，丢进 AI 工具就能用。
 
-100 项评分卡逐项判、诊断报告落盘，功能对齐 Python 版；区别是机器统计为估算（会标「约」），精确计算仍走 Python 版。详见 [plugin/README.md](plugin/README.md)。
+- 放技能目录：复制 `skills/qidian-review-editor/` 到工具的 skills 目录
+- 或者干脆：把 `skills/qidian-review-editor/SKILL.md` 全文粘进系统提示词
+
+100 项评分卡逐项判、诊断报告落盘，功能对齐本项目；区别是机器统计为估算（会标「约」），精确计算仍走本项目。两个仓库共用同一份 100 项清单和档位口径，改口径时两边要同步。
 
 ---
 
