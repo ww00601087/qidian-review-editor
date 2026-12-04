@@ -21,6 +21,7 @@ from .heuristics import analyze
 from .llm import LLMError, chat, config_from_env
 from .prompt import build_system, build_user
 from .reviewfile import audit_draft
+from .scorecard import render_scorecard, score_text
 from .settings import discover as discover_settings
 from .settings import load as load_settings
 from .report import render_benchmark, render_chapters, render_json, render_machine, render_review
@@ -75,6 +76,14 @@ def cmd_benchmark(args) -> None:
         raise SystemExit(str(e))
     cmp = compare(draft, samples)
     _write(render_benchmark(cmp, title=args.title, genre=args.genre), args.out)
+
+
+def cmd_score(args) -> None:
+    draft = _read_draft(args.draft)
+    chapters = split_chapters(draft)
+    lens = [sum(1 for ch in c["text"] if "\u4e00" <= ch <= "\u9fff") for c in chapters]
+    result = score_text(draft, lens if len(lens) > 1 else None)
+    _write(render_scorecard(result), args.out)
 
 
 def cmd_prompt(args) -> None:
@@ -251,6 +260,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--temperature", type=float, default=0.3)
     sp.add_argument("--lean", action="store_true")
     sp.set_defaults(func=cmd_audit)
+
+    sp = sub.add_parser("score", help="百分制多维评分卡（逐项打分 + 平均总分 + 档位）")
+    common(sp)
+    sp.set_defaults(func=cmd_score)
 
     sp = sub.add_parser("prompt", help="导出可直接粘贴的 system/user 提示词")
     common(sp)

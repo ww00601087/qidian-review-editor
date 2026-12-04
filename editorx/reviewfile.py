@@ -20,6 +20,7 @@ from pathlib import Path
 from .heuristics import analyze
 from .chapters import analyze_chapters, split_chapters
 from .settings import load as load_settings
+from .scorecard import render_scorecard, score_text
 
 BOX = "☐"
 STATUS_KEYS = ("已改", "不修", "未改")
@@ -125,6 +126,7 @@ def build_doc(
     now: datetime | None = None,
     project: str = "",
     settings_list: list[str] | None = None,
+    scorecard: dict | None = None,
 ) -> str:
     now = now or datetime.now()
     findings = result["findings"]
@@ -179,8 +181,13 @@ def build_doc(
         _stat_table(result["stats"]),
         "",
     ]
-    body.append("## 四、问题清单")
-    body.append("")
+    body += ["## 四、评分卡", ""]
+    body.append(render_scorecard(scorecard) if scorecard else "（未计算）")
+    body += [
+        "",
+        "## 五、问题清单",
+        "",
+    ]
 
     if findings:
         body += [
@@ -197,7 +204,7 @@ def build_doc(
     else:
         body.append("没有命中机器可检的形式问题。故事好不好看，机器看不出来。")
 
-    body += ["", "## 五、编辑意见", ""]
+    body += ["", "## 六、编辑意见", ""]
     if model_text.strip():
         body.append(model_text.strip())
     else:
@@ -205,13 +212,13 @@ def build_doc(
 
     body += [
         "",
-        "## 六、改稿回执（作者填）",
+        "## 七、改稿回执（作者填）",
         "",
         "状态填「已改」「不修」「未改」。标了已改但复检仍在的，会在下一版对比里点出来。",
         "",
         _receipt_table(findings, receipts),
         "",
-        "## 七、与上一版对比",
+        "## 八、与上一版对比",
         "",
     ]
 
@@ -278,10 +285,12 @@ def audit_draft(
     text = draft_path.read_text(encoding="utf-8-sig")
     now = datetime.now()
     chapters = split_chapters(text)
+    lens = [len(re.findall(r"[\u4e00-\u9fff]", ch["text"])) for ch in chapters]
     written: list[Path] = []
 
     if len(chapters) == 1:
         result = analyze(text, title=title, genre=genre, setting_text=setting_text)
+        sc = score_text(text)
         name = _chapter_name(1, "", True, draft_path.stem)
         out_path = target / name
         prev = read_previous(out_path)
@@ -298,6 +307,7 @@ def audit_draft(
             now=now,
             project=_rel(target, project) or "_审稿",
             settings_list=[p.name for p in settings_files],
+            scorecard=sc,
         )
         out_path.write_text(doc, encoding="utf-8")
         written.append(out_path)
@@ -306,6 +316,7 @@ def audit_draft(
     # 多章：每章一份 + 汇总
     for ch in chapters:
         result = analyze(ch["text"], title=f"{title}·{ch['title']}", genre=genre, setting_text=setting_text)
+        sc = score_text(ch["text"], lens)
         out_path = target / _chapter_name(ch["index"], ch["title"], False, draft_path.stem)
         prev = read_previous(out_path)
         _archive(out_path, history, now)
@@ -321,6 +332,7 @@ def audit_draft(
             now=now,
             project=_rel(target, project) or "_审稿",
             settings_list=[p.name for p in settings_files],
+            scorecard=sc,
         )
         out_path.write_text(doc, encoding="utf-8")
         written.append(out_path)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "editorx"
-version = "0.6.1"
+version = "0.7.0"
 description = "编辑X口径审稿 Agent：网文开篇体检与审稿报告（非官方）"
 readme = "README.md"
 requires-python = ">=3.9"
